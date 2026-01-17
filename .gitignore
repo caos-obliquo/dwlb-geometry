@@ -1,11 +1,15 @@
-dwlb
-config.h
+# Build artifacts
 *.o
-wlr-layer-shell-unstable-v1-protocol.c
-wlr-layer-shell-unstable-v1-protocol.h
-xdg-shell-protocol.c
-xdg-shell-protocol.h
-xdg-output-unstable-v1-protocol.c
-xdg-output-unstable-v1-protocol.h
-dwl-ipc-unstable-v2-protocol.c
-dwl-ipc-unstable-v2-protocol.h
+dwlb
+
+# Config files (users make their own)
+config.h
+
+# Backup files
+*.orig
+*.rej
+*.backup
+
+# Generated protocol files
+*-protocol.c
+*-protocol.h

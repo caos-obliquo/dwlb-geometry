@@ -366,6 +366,14 @@ draw_text(char *text,
 #define TEXT_WIDTH(text, maxwidth, padding)				\
 	draw_text(text, 0, 0, NULL, NULL, NULL, NULL, NULL, maxwidth, 0, padding, NULL, 0)
 
+static void write_bar_geometry(uint32_t middle_x, uint32_t middle_width, uint32_t bar_height) {
+	FILE *f = fopen("/tmp/dwlb-geometry", "w");
+	if (f) {
+		fprintf(f, "%u %u %u\n", middle_x, middle_width, bar_height);
+		fclose(f);
+	}
+}
+
 static int
 draw_frame(Bar *bar)
 {
@@ -447,6 +455,7 @@ draw_frame(Bar *bar)
 	x = draw_text(bar->layout, x, y, foreground, foreground_mask, background,
 		      &inactive_fg_color, &inactive_bg_color, bar->width,
 		      bar->height, bar->textpadding, NULL, 0);
+	uint32_t middle_start = x;
 	
 	uint32_t status_width = TEXT_WIDTH(bar->status.text, bar->width - x, bar->textpadding);
 	draw_text(bar->status.text, bar->width - status_width, y, foreground, foreground_mask,
@@ -484,6 +493,7 @@ draw_frame(Bar *bar)
 					.y1 = 0, .y2 = bar->height
 				});
 
+	write_bar_geometry(middle_start, (bar->width - status_width) - middle_start, bar->height);
 	/* Draw background and foreground on bar */
 	pixman_image_composite32(PIXMAN_OP_OVER, background, NULL, final, 0, 0, 0, 0, 0, 0, bar->width, bar->height);
 	pixman_image_set_alpha_map(foreground, foreground_mask, 0, 0);
