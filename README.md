@@ -20,13 +20,13 @@ Example output:
 436 767 30 0x282a36 0xf8f8f2
 ```
 
-- `middle_x` — pixel offset where the title section starts
-- `middle_width` — width of the title section in pixels
-- `bar_height` — total bar height in pixels
-- `bg_color` — background color of the title section (active: `middle_bg_color_selected`, inactive: `middle_bg_color`)
-- `fg_color` — foreground text color (`active_fg_color`)
+- `middle_x` - pixel offset where the title section starts
+- `middle_width` - width of the title section in pixels
+- `bar_height` - total bar height in pixels
+- `bg_color` - background color of the title section (active: `middle_bg_color_selected`, inactive: `middle_bg_color`)
+- `fg_color` - foreground text color (`active_fg_color`)
 
-The bg color is selected based on `bar->sel` — if this monitor is the active one, it writes `middle_bg_color_selected` (your highlight color). Otherwise it writes `middle_bg_color` (your inactive background). This means external tools can always read the correct color for the current monitor state.
+The bg color is selected based on `bar->sel` - if this monitor is the active one, it writes `middle_bg_color_selected` (your highlight color). Otherwise it writes `middle_bg_color` (your inactive background). This means external tools can always read the correct color for the current monitor state.
 
 ### Color format
 
@@ -63,4 +63,4 @@ Restart dwl after installation so the new binary is picked up.
 
 ## Compatible tools
 
-- [wmenu-dwlb](link-to-wmenu-dwlb) — reads the geometry file to position and color itself
+- [wmenu-dwlb](link-to-wmenu-dwlb) - reads the geometry file to position and color itself
