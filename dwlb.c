@@ -366,10 +366,10 @@ draw_text(char *text,
 #define TEXT_WIDTH(text, maxwidth, padding)				\
 	draw_text(text, 0, 0, NULL, NULL, NULL, NULL, NULL, maxwidth, 0, padding, NULL, 0)
 
-static void write_bar_geometry(uint32_t middle_x, uint32_t middle_width, uint32_t bar_height) {
+static void write_bar_geometry(uint32_t middle_x, uint32_t middle_width, uint32_t bar_height, uint32_t middle_bg_argb, uint32_t fg_argb) {
 	FILE *f = fopen("/tmp/dwlb-geometry", "w");
 	if (f) {
-		fprintf(f, "%u %u %u\n", middle_x, middle_width, bar_height);
+		fprintf(f, "%u %u %u %08x %08x\n", middle_x, middle_width, bar_height, middle_bg_argb, fg_argb);
 		fclose(f);
 	}
 }
@@ -493,7 +493,15 @@ draw_frame(Bar *bar)
 					.y1 = 0, .y2 = bar->height
 				});
 
-	write_bar_geometry(middle_start, (bar->width - status_width) - middle_start, bar->height);
+	uint32_t middle_argb = (middle_bg_color.red >> 8) << 24
+		| (middle_bg_color.green >> 8) << 16
+		| (middle_bg_color.blue >> 8) << 8
+		| (middle_bg_color.alpha >> 8);
+	uint32_t fg_argb = (active_fg_color.red >> 8) << 24
+		| (active_fg_color.green >> 8) << 16
+		| (active_fg_color.blue >> 8) << 8
+		| (active_fg_color.alpha >> 8);
+	write_bar_geometry(middle_start, (bar->width - status_width) - middle_start, bar->height, middle_argb, fg_argb);
 	/* Draw background and foreground on bar */
 	pixman_image_composite32(PIXMAN_OP_OVER, background, NULL, final, 0, 0, 0, 0, 0, 0, bar->width, bar->height);
 	pixman_image_set_alpha_map(foreground, foreground_mask, 0, 0);
@@ -503,7 +511,17 @@ draw_frame(Bar *bar)
 	pixman_image_unref(foreground_mask);
 	pixman_image_unref(background);
 	pixman_image_unref(final);
-	
+
+	/* wl_shm ARGB8888 is premultiplied alpha; pixman left us straight.
+	 * Premultiply so the compositor shows the configured colors as-is
+	 * instead of a brighter/blue-shifted version. */
+	for (int i = 0; i < bar->bufsize; i += 4) {
+		uint8_t a = data[i + 3];
+		data[i]     = (uint8_t)(data[i]     * a / 255);
+		data[i + 1] = (uint8_t)(data[i + 1] * a / 255);
+		data[i + 2] = (uint8_t)(data[i + 2] * a / 255);
+	}
+
 	munmap(data, bar->bufsize);
 
 	wl_surface_set_buffer_scale(bar->wl_surface, buffer_scale);
