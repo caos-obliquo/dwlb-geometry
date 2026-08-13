@@ -511,7 +511,17 @@ draw_frame(Bar *bar)
 	pixman_image_unref(foreground_mask);
 	pixman_image_unref(background);
 	pixman_image_unref(final);
-	
+
+	/* wl_shm ARGB8888 is premultiplied alpha; pixman left us straight.
+	 * Premultiply so the compositor shows the configured colors as-is
+	 * instead of a brighter/blue-shifted version. */
+	for (int i = 0; i < bar->bufsize; i += 4) {
+		uint8_t a = data[i + 3];
+		data[i]     = (uint8_t)(data[i]     * a / 255);
+		data[i + 1] = (uint8_t)(data[i + 1] * a / 255);
+		data[i + 2] = (uint8_t)(data[i + 2] * a / 255);
+	}
+
 	munmap(data, bar->bufsize);
 
 	wl_surface_set_buffer_scale(bar->wl_surface, buffer_scale);
